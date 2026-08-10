@@ -1,0 +1,140 @@
+#include <iostream>
+#include <vector>
+#include <queue>
+
+using namespace std;
+
+// -------------------- Quick Sort --------------------
+struct Alert {
+    int id;
+    int threatLevel;
+};
+
+int partition(vector<Alert>& alerts, int low, int high) {
+    int pivot = alerts[high].threatLevel;
+    int i = low - 1;
+
+    for (int j = low; j < high; j++) {
+        if (alerts[j].threatLevel > pivot) { // Descending order
+            i++;
+            swap(alerts[i], alerts[j]);
+        }
+    }
+
+    swap(alerts[i + 1], alerts[high]);
+    return i + 1;
+}
+
+void quickSort(vector<Alert>& alerts, int low, int high) {
+    if (low < high) {
+        int pi = partition(alerts, low, high);
+        quickSort(alerts, low, pi - 1);
+        quickSort(alerts, pi + 1, high);
+    }
+}
+
+// -------------------- Binary Search --------------------
+int binarySearch(vector<int>& inmates, int target) {
+    int left = 0, right = inmates.size() - 1;
+
+    while (left <= right) {
+        int mid = (left + right) / 2;
+
+        if (inmates[mid] == target)
+            return mid;
+        else if (inmates[mid] < target)
+            left = mid + 1;
+        else
+            right = mid - 1;
+    }
+
+    return -1;
+}
+
+// -------------------- Queue --------------------
+void processAlerts() {
+    queue<string> q;
+
+    q.push("Suspicious Gathering");
+    q.push("Unauthorized Movement");
+    q.push("Cell Tampering");
+
+    cout << "Processing Alerts:\n";
+
+    while (!q.empty()) {
+        cout << q.front() << endl;
+        q.pop();
+    }
+}
+
+// -------------------- DFS --------------------
+void DFS(int node, vector<vector<int>>& graph, vector<bool>& visited) {
+    visited[node] = true;
+    cout << node << " ";
+
+    for (int next : graph[node]) {
+        if (!visited[next])
+            DFS(next, graph, visited);
+    }
+}
+
+// -------------------- Main --------------------
+int main() {
+
+    cout << "=== Smart Prison Surveillance Intelligence System ===\n\n";
+
+    // Queue
+    processAlerts();
+
+    cout << endl;
+
+    // Quick Sort
+    vector<Alert> alerts = {
+        {101,75},
+        {102,95},
+        {103,60},
+        {104,85},
+        {105,40}
+    };
+
+    quickSort(alerts, 0, alerts.size() - 1);
+
+    cout << "Alerts Ranked by Threat Level:\n";
+    for (auto a : alerts)
+        cout << "Alert " << a.id << " Threat=" << a.threatLevel << endl;
+
+    cout << endl;
+
+    // Binary Search
+    vector<int> inmates = {1001,1005,1010,1015,1020,1030};
+
+    int target = 1015;
+
+    int pos = binarySearch(inmates, target);
+
+    if (pos != -1)
+        cout << "Inmate " << target << " found at index " << pos << endl;
+    else
+        cout << "Inmate not found\n";
+
+    cout << endl;
+
+    // Graph + DFS
+    vector<vector<int>> graph = {
+        {1,2},
+        {3},
+        {4},
+        {5},
+        {},
+        {}
+    };
+
+    vector<bool> visited(graph.size(), false);
+
+    cout << "DFS Traversal of Connections:\n";
+    DFS(0, graph, visited);
+
+    cout << endl;
+
+    return 0;
+}
