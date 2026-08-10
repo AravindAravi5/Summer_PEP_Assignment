@@ -1,0 +1,224 @@
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <algorithm>
+#include <climits>
+
+using namespace std;
+
+// -------------------- Queue --------------------
+void processTemperatureReadings() {
+    queue<int> readings;
+
+    readings.push(2);
+    readings.push(5);
+    readings.push(8);
+
+    cout << "Temperature Readings Processed: ";
+
+    while (!readings.empty()) {
+        cout << readings.front() << " ";
+        readings.pop();
+    }
+    cout << endl;
+}
+
+// -------------------- Merge Sort --------------------
+struct Facility {
+    string name;
+    int risk;
+};
+
+void merge(vector<Facility>& arr, int l, int m, int r) {
+    vector<Facility> temp;
+
+    int i = l, j = m + 1;
+
+    while (i <= m && j <= r) {
+        if (arr[i].risk > arr[j].risk)
+            temp.push_back(arr[i++]);
+        else
+            temp.push_back(arr[j++]);
+    }
+
+    while (i <= m)
+        temp.push_back(arr[i++]);
+
+    while (j <= r)
+        temp.push_back(arr[j++]);
+
+    for (int k = l; k <= r; k++)
+        arr[k] = temp[k - l];
+}
+
+void mergeSort(vector<Facility>& arr, int l, int r) {
+    if (l >= r) return;
+
+    int mid = (l + r) / 2;
+
+    mergeSort(arr, l, mid);
+    mergeSort(arr, mid + 1, r);
+
+    merge(arr, l, mid, r);
+}
+
+// -------------------- Binary Search --------------------
+int binarySearch(vector<int>& batches, int target) {
+    int left = 0, right = batches.size() - 1;
+
+    while (left <= right) {
+        int mid = (left + right) / 2;
+
+        if (batches[mid] == target)
+            return mid;
+        else if (batches[mid] < target)
+            left = mid + 1;
+        else
+            right = mid - 1;
+    }
+
+    return -1;
+}
+
+// -------------------- BFS --------------------
+void BFS(vector<vector<int>>& graph, int start) {
+
+    vector<bool> visited(graph.size(), false);
+
+    queue<int> q;
+
+    visited[start] = true;
+    q.push(start);
+
+    cout << "BFS Traversal: ";
+
+    while (!q.empty()) {
+
+        int node = q.front();
+        q.pop();
+
+        cout << node << " ";
+
+        for (int next : graph[node]) {
+            if (!visited[next]) {
+                visited[next] = true;
+                q.push(next);
+            }
+        }
+    }
+
+    cout << endl;
+}
+
+// -------------------- Dijkstra --------------------
+void dijkstra(int V, vector<vector<pair<int,int>>>& graph, int src) {
+
+    priority_queue<pair<int,int>,
+                   vector<pair<int,int>>,
+                   greater<pair<int,int>>> pq;
+
+    vector<int> dist(V, INT_MAX);
+
+    dist[src] = 0;
+
+    pq.push({0, src});
+
+    while (!pq.empty()) {
+
+        int d = pq.top().first;
+        int node = pq.top().second;
+        pq.pop();
+
+        for (auto edge : graph[node]) {
+
+            int next = edge.first;
+            int wt = edge.second;
+
+            if (dist[next] > d + wt) {
+
+                dist[next] = d + wt;
+
+                pq.push({dist[next], next});
+            }
+        }
+    }
+
+    cout << "Shortest Distance from Facility " << src << ":\n";
+
+    for (int i = 0; i < V; i++)
+        cout << "Facility " << i << " = " << dist[i] << endl;
+}
+
+// -------------------- Main --------------------
+int main() {
+
+    cout << "=== Vaccine Cold Chain Monitoring ===\n\n";
+
+    // Queue
+    processTemperatureReadings();
+
+    cout << endl;
+
+    // Merge Sort
+    vector<Facility> facilities = {
+        {"A",20},
+        {"B",85},
+        {"C",40},
+        {"D",95}
+    };
+
+    mergeSort(facilities, 0, facilities.size()-1);
+
+    cout << "Facilities Sorted by Risk:\n";
+
+    for (auto f : facilities)
+        cout << f.name << " Risk=" << f.risk << endl;
+
+    cout << endl;
+
+    // Binary Search
+    vector<int> batches = {101,105,110,115,120,130};
+
+    int target = 115;
+
+    int pos = binarySearch(batches,target);
+
+    if(pos!=-1)
+        cout<<"Batch "<<target<<" found at index "<<pos<<endl;
+    else
+        cout<<"Batch not found\n";
+
+    cout<<endl;
+
+    // BFS Graph
+    vector<vector<int>> network = {
+        {1,2},
+        {0,3},
+        {0,3},
+        {1,2,4},
+        {3}
+    };
+
+    BFS(network,0);
+
+    cout<<endl;
+
+    // Dijkstra Graph
+    int V=5;
+
+    vector<vector<pair<int,int>>> weighted(V);
+
+    weighted[0].push_back({1,4});
+    weighted[0].push_back({2,1});
+
+    weighted[1].push_back({3,1});
+
+    weighted[2].push_back({1,2});
+    weighted[2].push_back({3,5});
+
+    weighted[3].push_back({4,3});
+
+    dijkstra(V,weighted,0);
+
+    return 0;
+}
