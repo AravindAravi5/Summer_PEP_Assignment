@@ -1,0 +1,131 @@
+#include <iostream>
+using namespace std;
+
+// Node of Linked List
+struct Node {
+    int stopID;
+    Node* next;
+
+    Node(int id) {
+        stopID = id;
+        next = nullptr;
+    }
+};
+
+class Route {
+private:
+    Node* head;
+
+public:
+    Route() {
+        head = nullptr;
+    }
+
+    // Add stop at end
+    void addStop(int id) {
+        Node* newNode = new Node(id);
+
+        if (head == nullptr) {
+            head = newNode;
+            return;
+        }
+
+        Node* temp = head;
+        while (temp->next != nullptr)
+            temp = temp->next;
+
+        temp->next = newNode;
+    }
+
+    // Insert new stop after a given stop
+    void insertAfter(int afterStop, int newStop) {
+        Node* temp = head;
+
+        while (temp != nullptr && temp->stopID != afterStop)
+            temp = temp->next;
+
+        if (temp == nullptr) {
+            cout << "Stop " << afterStop << " not found.\n";
+            return;
+        }
+
+        Node* newNode = new Node(newStop);
+        newNode->next = temp->next;
+        temp->next = newNode;
+    }
+
+    // Remove a stop
+    void removeStop(int id) {
+        if (head == nullptr)
+            return;
+
+        if (head->stopID == id) {
+            Node* del = head;
+            head = head->next;
+            delete del;
+            return;
+        }
+
+        Node* temp = head;
+
+        while (temp->next != nullptr && temp->next->stopID != id)
+            temp = temp->next;
+
+        if (temp->next == nullptr) {
+            cout << "Stop " << id << " not found.\n";
+            return;
+        }
+
+        Node* del = temp->next;
+        temp->next = del->next;
+        delete del;
+    }
+
+    // Display route
+    void displayRoute() {
+        Node* temp = head;
+
+        cout << "Delivery Route: ";
+        while (temp != nullptr) {
+            cout << temp->stopID;
+            if (temp->next != nullptr)
+                cout << " -> ";
+            temp = temp->next;
+        }
+        cout << endl;
+    }
+
+    // Destructor
+    ~Route() {
+        while (head != nullptr) {
+            Node* temp = head;
+            head = head->next;
+            delete temp;
+        }
+    }
+};
+
+int main() {
+    Route route;
+
+    // Initial route
+    route.addStop(1);
+    route.addStop(2);
+    route.addStop(3);
+    route.addStop(4);
+
+    cout << "Initial Route:\n";
+    route.displayRoute();
+
+    // Insert new order
+    cout << "\nAdding new stop (5) after stop 2:\n";
+    route.insertAfter(2, 5);
+    route.displayRoute();
+
+    // Cancel order
+    cout << "\nRemoving stop 3:\n";
+    route.removeStop(3);
+    route.displayRoute();
+
+    return 0;
+}
